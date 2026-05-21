@@ -1,0 +1,1174 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>Kamýcká raketa: cesta ze školy do vesmíru</title>
+  <style>
+    :root {
+      --bg: #020617;
+      --panel: rgba(255,255,255,0.10);
+      --panel2: rgba(15,23,42,0.76);
+      --text: #ffffff;
+      --muted: #cbd5e1;
+      --green: #34d399;
+      --blue: #38bdf8;
+      --amber: #fcd34d;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Arial, Helvetica, sans-serif;
+      overscroll-behavior: none;
+      touch-action: none;
+    }
+
+    body {
+      padding: 12px;
+    }
+
+    .wrap {
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+
+    .top {
+      border: 1px solid rgba(255,255,255,0.12);
+      background: linear-gradient(135deg, rgba(255,255,255,0.12), rgba(255,255,255,0.06));
+      border-radius: 26px;
+      padding: 16px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.35);
+      margin-bottom: 14px;
+    }
+
+    .tag {
+      display: inline-block;
+      background: rgba(217,70,239,0.20);
+      color: #f5d0fe;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-weight: 900;
+      font-size: 13px;
+    }
+
+    h1 {
+      margin: 8px 0 4px;
+      font-size: clamp(25px, 4vw, 42px);
+      line-height: 1.1;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      margin: 0;
+      font-size: 15px;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 1fr 315px;
+      gap: 14px;
+    }
+
+    .gameBox {
+      background: #0f172a;
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 28px;
+      overflow: hidden;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.42);
+      min-height: 540px;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: min(68vh, 640px);
+      min-height: 520px;
+      touch-action: none;
+      user-select: none;
+    }
+
+    .side {
+      border: 1px solid rgba(255,255,255,0.12);
+      background: var(--panel);
+      border-radius: 28px;
+      padding: 15px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.32);
+    }
+
+    .side h2 {
+      margin: 0 0 5px;
+      font-size: 22px;
+    }
+
+    .small {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.4;
+      margin: 0 0 12px;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      background: rgba(15,23,42,0.58);
+      border-radius: 20px;
+      padding: 10px;
+      text-align: center;
+      margin: 12px 0;
+    }
+
+    .statLabel {
+      color: #94a3b8;
+      font-size: 11px;
+    }
+
+    .statValue {
+      font-size: 20px;
+      font-weight: 900;
+      margin-top: 3px;
+    }
+
+    .buttons {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin: 12px 0;
+    }
+
+    button {
+      border: 0;
+      border-radius: 18px;
+      padding: 16px 12px;
+      font-weight: 900;
+      font-size: 16px;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(0,0,0,0.25);
+      transition: transform 0.05s ease, opacity 0.15s ease;
+    }
+
+    button:active {
+      transform: scale(0.96);
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .start {
+      background: var(--green);
+      color: #052e1a;
+    }
+
+    .pause {
+      background: rgba(255,255,255,0.16);
+      color: white;
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 12px 0;
+    }
+
+    .ctrl {
+      background: rgba(56,189,248,0.22);
+      color: white;
+      font-size: 24px;
+      padding: 15px 6px;
+    }
+
+    .boost {
+      background: var(--amber);
+      color: #451a03;
+      font-size: 14px;
+    }
+
+    .rules {
+      background: rgba(15,23,42,0.55);
+      border-radius: 20px;
+      padding: 13px;
+      margin-top: 12px;
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    .rules b {
+      display: block;
+      margin-bottom: 7px;
+    }
+
+    .rules ul {
+      margin: 0;
+      padding-left: 18px;
+    }
+
+    .mission {
+      border: 1px solid rgba(251,191,36,0.22);
+      background: rgba(251,191,36,0.10);
+      color: #fef3c7;
+      border-radius: 20px;
+      padding: 13px;
+      margin-top: 12px;
+      font-size: 14px;
+      line-height: 1.4;
+    }
+
+    .message {
+      background: rgba(15,23,42,0.72);
+      border-radius: 20px;
+      padding: 13px;
+      margin-top: 12px;
+      color: #fde68a;
+      font-weight: 800;
+      font-size: 14px;
+      line-height: 1.35;
+    }
+
+    @media (max-width: 900px) {
+      body {
+        padding: 8px;
+      }
+
+      .layout {
+        grid-template-columns: 1fr;
+      }
+
+      .side {
+        order: -1;
+      }
+
+      canvas {
+        height: 62vh;
+        min-height: 430px;
+      }
+
+      .gameBox {
+        min-height: 430px;
+      }
+
+      .top {
+        padding: 13px;
+      }
+
+      .side h2 {
+        display: none;
+      }
+
+      .small {
+        display: none;
+      }
+
+      .rules, .mission {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <span class="tag">finální arkádová mise · iPad friendly</span>
+      <h1>Kamýcká raketa: cesta ze školy do vesmíru</h1>
+      <p class="subtitle">Start ze ZŠ Kamýk nad Vltavou. Táhni raketu prstem, uhýbej asteroidům a sleduj, jak se obloha mění ve vesmír.</p>
+    </div>
+
+    <div class="layout">
+      <div class="gameBox">
+        <canvas id="game"></canvas>
+      </div>
+
+      <aside class="side">
+        <h2>Ovládání mise</h2>
+        <p class="small">Na iPadu stačí táhnout raketu prstem přímo po hrací ploše. Tlačítka dole jsou jako záložní ovládání.</p>
+
+        <div class="stats">
+          <div>
+            <div class="statLabel">skóre</div>
+            <div class="statValue" id="score">0</div>
+          </div>
+          <div>
+            <div class="statLabel">životy</div>
+            <div class="statValue" id="lives">3</div>
+          </div>
+          <div>
+            <div class="statLabel">úroveň</div>
+            <div class="statValue" id="level">1</div>
+          </div>
+        </div>
+
+        <div class="buttons">
+          <button class="start" id="startBtn">START</button>
+          <button class="pause" id="pauseBtn" disabled>PAUZA</button>
+        </div>
+
+        <div class="controls">
+          <div></div>
+          <button class="ctrl" id="upBtn">↑</button>
+          <div></div>
+          <button class="ctrl" id="leftBtn">←</button>
+          <button class="boost" id="boostBtn">BOOST</button>
+          <button class="ctrl" id="rightBtn">→</button>
+          <div></div>
+          <button class="ctrl" id="downBtn">↓</button>
+          <div></div>
+        </div>
+
+        <div class="message" id="message">Klepni na START a odstartuj misi ze ZŠ Kamýk nad Vltavou!</div>
+
+        <div class="rules">
+          <b>Pravidla</b>
+          <ul>
+            <li>Asteroid = ztráta života.</li>
+            <li>Hvězda = body.</li>
+            <li>Modrá kapka = doplnění vody/energie.</li>
+            <li>Štít = krátká ochrana.</li>
+            <li>Čím déle vydržíš, tím tmavší je cesta do vesmíru.</li>
+          </ul>
+        </div>
+
+        <div class="mission">
+          <b>Nápad do výuky:</b> Po hře se žáků zeptej, proč vodní raketa letí vzhůru, co znamená tlak vzduchu a proč se obloha při letu do výšky mění.
+        </div>
+      </aside>
+    </div>
+  </div>
+
+<script>
+(() => {
+  const canvas = document.getElementById("game");
+  const ctx = canvas.getContext("2d");
+
+  const scoreEl = document.getElementById("score");
+  const livesEl = document.getElementById("lives");
+  const levelEl = document.getElementById("level");
+  const messageEl = document.getElementById("message");
+  const startBtn = document.getElementById("startBtn");
+  const pauseBtn = document.getElementById("pauseBtn");
+  const upBtn = document.getElementById("upBtn");
+  const downBtn = document.getElementById("downBtn");
+  const leftBtn = document.getElementById("leftBtn");
+  const rightBtn = document.getElementById("rightBtn");
+  const boostBtn = document.getElementById("boostBtn");
+
+  let running = false;
+  let paused = false;
+  let best = Number(localStorage.getItem("kamyk-arcade-best-final-html") || 0);
+  let last = performance.now();
+  let pointer = { active: false, x: 0, y: 0 };
+
+  const starsBg = Array.from({ length: 140 }, (_, i) => ({
+    x: (i * 83) % 1000,
+    y: (i * 191) % 700,
+    r: 0.7 + (i % 4) * 0.35,
+    speed: 18 + (i % 5) * 10,
+    twinkle: i % 9,
+  }));
+
+  let game = makeGame(900, 540);
+
+  function makeGame(w = 900, h = 540) {
+    return {
+      time: 0,
+      score: 0,
+      level: 1,
+      lives: 3,
+      energy: 100,
+      invincible: 0,
+      combo: 0,
+      comboTimer: 0,
+      rocket: {
+        x: w * 0.5,
+        y: h * 0.77,
+        targetX: w * 0.5,
+        targetY: h * 0.77,
+        radius: 24,
+      },
+      objects: [],
+      particles: [],
+      spawnTimer: 0,
+      bonusTimer: 0.8,
+      over: false,
+      width: w,
+      height: h,
+    };
+  }
+
+  function setMessage(text) {
+    messageEl.textContent = text;
+  }
+
+  function updateUi() {
+    scoreEl.textContent = Math.round(game.score);
+    livesEl.textContent = game.lives;
+    levelEl.textContent = game.level;
+    pauseBtn.disabled = !running;
+  }
+
+  function resizeCanvas() {
+    const rect = canvas.getBoundingClientRect();
+    const dpr = Math.max(1, window.devicePixelRatio || 1);
+    const w = rect.width || 900;
+    const h = rect.height || 540;
+
+    if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
+      canvas.width = Math.floor(w * dpr);
+      canvas.height = Math.floor(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      game.width = w;
+      game.height = h;
+      game.rocket.x = Math.min(Math.max(game.rocket.x, 45), w - 45);
+      game.rocket.y = Math.min(Math.max(game.rocket.y, 95), h - 70);
+    }
+
+    return { w, h };
+  }
+
+  function startGame() {
+    const { w, h } = resizeCanvas();
+    game = makeGame(w, h);
+    pointer = { active: false, x: w * 0.5, y: h * 0.77 };
+    running = true;
+    paused = false;
+    pauseBtn.textContent = "PAUZA";
+    setMessage("Start ze školního dvora! Táhni raketu prstem a dostaň ji až do vesmíru.");
+    updateUi();
+    last = performance.now();
+  }
+
+  function endGame() {
+    game.over = true;
+    running = false;
+    paused = false;
+    pauseBtn.textContent = "PAUZA";
+
+    const finalScore = Math.round(game.score);
+    if (finalScore > best) {
+      best = finalScore;
+      localStorage.setItem("kamyk-arcade-best-final-html", String(finalScore));
+      setMessage(`Nový rekord ZŠ Kamýk nad Vltavou: ${finalScore} bodů!`);
+    } else {
+      setMessage(`Mise skončila. Výsledek: ${finalScore} bodů. Zkus překonat rekord!`);
+    }
+    updateUi();
+  }
+
+  function addParticles(x, y, count, kind = "spark") {
+    for (let i = 0; i < count; i++) {
+      const angle = Math.random() * Math.PI * 2;
+      const speed = 45 + Math.random() * 180;
+      game.particles.push({
+        x, y,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        life: 0.35 + Math.random() * 0.55,
+        maxLife: 0.75,
+        r: 2 + Math.random() * 4,
+        kind,
+      });
+    }
+  }
+
+  function spawnObject(forcedType = null) {
+    const types = ["asteroid", "asteroid", "star", "water", "shield"];
+    const type = forcedType || types[Math.floor(Math.random() * types.length)];
+    const w = game.width;
+    const levelBoost = Math.min(260, game.level * 18);
+
+    const base = {
+      id: String(Math.random()),
+      type,
+      x: 35 + Math.random() * Math.max(1, (w - 70)),
+      y: -50,
+      rotation: Math.random() * Math.PI * 2,
+      spin: -2 + Math.random() * 4,
+    };
+
+    if (type === "asteroid") {
+      const size = 20 + Math.random() * 22 + Math.min(10, game.level * 1.5);
+      game.objects.push({ ...base, r: size, vy: 125 + Math.random() * 120 + levelBoost, vx: -35 + Math.random() * 70, value: 0 });
+    }
+
+    if (type === "star") {
+      game.objects.push({ ...base, r: 18, vy: 130 + Math.random() * 100 + levelBoost * 0.6, vx: -20 + Math.random() * 40, value: 75 });
+    }
+
+    if (type === "water") {
+      game.objects.push({ ...base, r: 17, vy: 120 + Math.random() * 90 + levelBoost * 0.5, vx: -20 + Math.random() * 40, value: 45 });
+    }
+
+    if (type === "shield") {
+      game.objects.push({ ...base, r: 19, vy: 120 + Math.random() * 90 + levelBoost * 0.5, vx: -20 + Math.random() * 40, value: 120 });
+    }
+  }
+
+  function hit(a, b) {
+    const d = Math.hypot(a.x - b.x, a.y - b.y);
+    return d < a.radius + b.r * 0.78;
+  }
+
+  function drawRoundedRect(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  function drawSchool(w, h, progress) {
+    const fade = Math.max(0, 1 - progress * 1.25);
+    if (fade <= 0.01) return;
+
+    const groundY = h - 72;
+
+    const hillGradient = ctx.createLinearGradient(0, groundY - 70, 0, h);
+    hillGradient.addColorStop(0, `rgba(74, 222, 128, ${0.62 * fade})`);
+    hillGradient.addColorStop(1, `rgba(22, 101, 52, ${0.9 * fade})`);
+    ctx.fillStyle = hillGradient;
+    ctx.beginPath();
+    ctx.moveTo(0, groundY + 20);
+    ctx.quadraticCurveTo(w * 0.22, groundY - 42, w * 0.48, groundY - 6);
+    ctx.quadraticCurveTo(w * 0.72, groundY + 28, w, groundY - 18);
+    ctx.lineTo(w, h);
+    ctx.lineTo(0, h);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = `rgba(15, 23, 42, ${0.12 * fade})`;
+    ctx.beginPath();
+    ctx.ellipse(w * 0.34, groundY + 7, 230, 18, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    const schoolW = Math.min(360, w * 0.48);
+    const schoolH = 128;
+    const schoolX = Math.max(32, w * 0.075);
+    const schoolY = groundY - schoolH;
+
+    ctx.fillStyle = `rgba(248, 250, 252, ${0.97 * fade})`;
+    drawRoundedRect(schoolX, schoolY, schoolW, schoolH, 8);
+    ctx.fill();
+
+    ctx.fillStyle = `rgba(226, 232, 240, ${0.98 * fade})`;
+    ctx.fillRect(schoolX + schoolW * 0.58, schoolY + 18, schoolW * 0.35, schoolH - 18);
+
+    ctx.fillStyle = `rgba(185, 28, 28, ${0.95 * fade})`;
+    ctx.beginPath();
+    ctx.moveTo(schoolX - 14, schoolY + 4);
+    ctx.lineTo(schoolX + schoolW * 0.5, schoolY - 42);
+    ctx.lineTo(schoolX + schoolW + 14, schoolY + 4);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = `rgba(239, 68, 68, ${0.9 * fade})`;
+    ctx.fillRect(schoolX - 6, schoolY + 3, schoolW + 12, 14);
+
+    ctx.fillStyle = `rgba(148, 163, 184, ${0.8 * fade})`;
+    ctx.fillRect(schoolX - 6, schoolY + schoolH - 8, schoolW + 12, 8);
+
+    ctx.fillStyle = `rgba(51, 65, 85, ${0.96 * fade})`;
+    drawRoundedRect(schoolX + schoolW * 0.46, schoolY + schoolH - 50, 44, 50, 5);
+    ctx.fill();
+
+    ctx.fillStyle = `rgba(250, 204, 21, ${0.88 * fade})`;
+    ctx.beginPath();
+    ctx.arc(schoolX + schoolW * 0.46 + 35, schoolY + schoolH - 25, 3, 0, Math.PI * 2);
+    ctx.fill();
+
+    for (let row = 0; row < 2; row++) {
+      for (let col = 0; col < 5; col++) {
+        const wx = schoolX + 24 + col * 56;
+        const wy = schoolY + 31 + row * 36;
+        ctx.fillStyle = `rgba(125, 211, 252, ${0.86 * fade})`;
+        drawRoundedRect(wx, wy, 31, 22, 4);
+        ctx.fill();
+        ctx.strokeStyle = `rgba(15, 23, 42, ${0.2 * fade})`;
+        ctx.lineWidth = 1;
+        ctx.strokeRect(wx + 15, wy, 1, 22);
+        ctx.strokeRect(wx, wy + 10, 31, 1);
+      }
+    }
+
+    ctx.fillStyle = `rgba(15, 23, 42, ${0.92 * fade})`;
+    ctx.font = "900 17px Arial";
+    ctx.textAlign = "center";
+    ctx.fillText("ZŠ Kamýk nad Vltavou", schoolX + schoolW / 2, schoolY + 20);
+
+    ctx.font = "800 11px Arial";
+    ctx.fillStyle = `rgba(71, 85, 105, ${0.72 * fade})`;
+    ctx.fillText("start školní vesmírné mise", schoolX + schoolW / 2, schoolY + schoolH + 22);
+
+    for (let i = 0; i < 4; i++) {
+      const tx = schoolX + schoolW + 34 + i * 38;
+      const ty = groundY - 7 + (i % 2) * 4;
+      ctx.fillStyle = `rgba(120, 53, 15, ${0.9 * fade})`;
+      ctx.fillRect(tx, ty - 34, 9, 34);
+      ctx.fillStyle = `rgba(22, 163, 74, ${0.93 * fade})`;
+      ctx.beginPath();
+      ctx.arc(tx + 5, ty - 45, 19, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = `rgba(34, 197, 94, ${0.55 * fade})`;
+      ctx.beginPath();
+      ctx.arc(tx - 6, ty - 50, 13, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.fillStyle = `rgba(15, 23, 42, ${0.18 * fade})`;
+    ctx.fillRect(0, h - 28, w, 28);
+  }
+
+  function drawAtmosphere(w, h) {
+    const progress = Math.min(1, game.time / 32);
+
+    const topR = Math.round(79 * (1 - progress) + 2 * progress);
+    const topG = Math.round(177 * (1 - progress) + 6 * progress);
+    const topB = Math.round(255 * (1 - progress) + 23 * progress);
+
+    const midR = Math.round(147 * (1 - progress) + 15 * progress);
+    const midG = Math.round(197 * (1 - progress) + 23 * progress);
+    const midB = Math.round(253 * (1 - progress) + 42 * progress);
+
+    const bottomR = Math.round(219 * (1 - progress) + 2 * progress);
+    const bottomG = Math.round(234 * (1 - progress) + 6 * progress);
+    const bottomB = Math.round(254 * (1 - progress) + 23 * progress);
+
+    const bg = ctx.createLinearGradient(0, 0, 0, h);
+    bg.addColorStop(0, `rgb(${topR}, ${topG}, ${topB})`);
+    bg.addColorStop(0.52, `rgb(${midR}, ${midG}, ${midB})`);
+    bg.addColorStop(1, `rgb(${bottomR}, ${bottomG}, ${bottomB})`);
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, w, h);
+
+    const cloudAlpha = Math.max(0, 1 - progress * 1.8);
+    if (cloudAlpha > 0.01) {
+      const cloudOffset = (game.time * 16) % w;
+      for (let i = 0; i < 5; i++) {
+        const cx = ((i * 230 - cloudOffset * (0.25 + i * 0.03)) % (w + 260)) - 130;
+        const cy = 92 + (i % 3) * 52;
+        ctx.fillStyle = `rgba(255,255,255,${0.38 * cloudAlpha})`;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 24, 0, Math.PI * 2);
+        ctx.arc(cx + 28, cy - 8, 31, 0, Math.PI * 2);
+        ctx.arc(cx + 62, cy, 25, 0, Math.PI * 2);
+        ctx.arc(cx + 35, cy + 11, 32, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    const sunAlpha = Math.max(0, 1 - progress * 1.55);
+    if (sunAlpha > 0.01) {
+      ctx.fillStyle = `rgba(253, 224, 71, ${0.88 * sunAlpha})`;
+      ctx.beginPath();
+      ctx.arc(w * 0.84, h * 0.16, 36, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = `rgba(253, 224, 71, ${0.28 * sunAlpha})`;
+      ctx.lineWidth = 3;
+      for (let i = 0; i < 12; i++) {
+        const a = (i / 12) * Math.PI * 2;
+        ctx.beginPath();
+        ctx.moveTo(w * 0.84 + Math.cos(a) * 49, h * 0.16 + Math.sin(a) * 49);
+        ctx.lineTo(w * 0.84 + Math.cos(a) * 68, h * 0.16 + Math.sin(a) * 68);
+        ctx.stroke();
+      }
+    }
+
+    drawSchool(w, h, progress);
+
+    const starAlphaBase = Math.max(0, (progress - 0.12) / 0.88);
+    const speedFactor = running && !paused ? game.level * 0.25 + 1 : 0.45;
+    starsBg.forEach((s) => {
+      const y = (s.y + game.time * s.speed * speedFactor) % h;
+      const x = ((s.x % 1000) / 1000) * w;
+      const glow = starAlphaBase * (0.38 + Math.sin(game.time * 3 + s.twinkle) * 0.22);
+      ctx.fillStyle = `rgba(255,255,255,${Math.max(0, glow)})`;
+      ctx.beginPath();
+      ctx.arc(x, y, s.r, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    const moonAlpha = Math.max(0, (progress - 0.25) / 0.75);
+    if (moonAlpha > 0.01) {
+      ctx.fillStyle = `rgba(226,232,240,${0.9 * moonAlpha})`;
+      ctx.beginPath();
+      ctx.arc(w * 0.87, h * 0.19, 39, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = `rgba(100,116,139,${0.38 * moonAlpha})`;
+      ctx.beginPath();
+      ctx.arc(w * 0.86, h * 0.17, 9, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(w * 0.895, h * 0.215, 7, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(w * 0.88, h * 0.195, 5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  function drawRocket(r) {
+    ctx.save();
+    ctx.translate(r.x, r.y);
+    const lean = Math.max(-0.35, Math.min(0.35, (r.targetX - r.x) / 110));
+    ctx.rotate(lean);
+
+    if (game.invincible > 0) {
+      ctx.strokeStyle = "rgba(96, 165, 250, 0.85)";
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.arc(0, 0, 36 + Math.sin(game.time * 14) * 3, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    ctx.fillStyle = "rgba(255,255,255,0.18)";
+    ctx.beginPath();
+    ctx.ellipse(0, 42, 22, 8, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = "#f8fafc";
+    drawRoundedRect(-14, -38, 28, 66, 13);
+    ctx.fill();
+
+    ctx.fillStyle = "#ef4444";
+    ctx.beginPath();
+    ctx.moveTo(0, -58);
+    ctx.lineTo(-16, -30);
+    ctx.lineTo(16, -30);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = "#38bdf8";
+    ctx.beginPath();
+    ctx.arc(0, -12, 8, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.strokeStyle = "rgba(15,23,42,0.35)";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    ctx.fillStyle = "#0f172a";
+    ctx.font = "900 7px Arial";
+    ctx.textAlign = "center";
+    ctx.fillText("ZŠ", 0, 7);
+    ctx.fillText("KAMÝK", 0, 17);
+
+    ctx.fillStyle = "#fb923c";
+    ctx.beginPath();
+    ctx.moveTo(-13, 18);
+    ctx.lineTo(-32, 37);
+    ctx.lineTo(-13, 30);
+    ctx.closePath();
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(13, 18);
+    ctx.lineTo(32, 37);
+    ctx.lineTo(13, 30);
+    ctx.closePath();
+    ctx.fill();
+
+    const flame = 26 + Math.sin(game.time * 35) * 10;
+    ctx.fillStyle = "#fde047";
+    ctx.beginPath();
+    ctx.moveTo(-10, 29);
+    ctx.lineTo(0, 29 + flame);
+    ctx.lineTo(10, 29);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = "#fb7185";
+    ctx.beginPath();
+    ctx.moveTo(-5, 29);
+    ctx.lineTo(0, 29 + flame * 0.58);
+    ctx.lineTo(5, 29);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.restore();
+  }
+
+  function drawStar(x, y, r, color = "#fde68a") {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(performance.now() / 420);
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    for (let i = 0; i < 10; i++) {
+      const rr = i % 2 === 0 ? r : r * 0.42;
+      const a = (i / 10) * Math.PI * 2 - Math.PI / 2;
+      if (i === 0) ctx.moveTo(Math.cos(a) * rr, Math.sin(a) * rr);
+      else ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr);
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawObject(o) {
+    ctx.save();
+    ctx.translate(o.x, o.y);
+    ctx.rotate(o.rotation);
+
+    if (o.type === "asteroid") {
+      ctx.fillStyle = "#78716c";
+      ctx.beginPath();
+      for (let i = 0; i < 11; i++) {
+        const a = (i / 11) * Math.PI * 2;
+        const rr = o.r * (0.75 + ((i * 37) % 31) / 100);
+        if (i === 0) ctx.moveTo(Math.cos(a) * rr, Math.sin(a) * rr);
+        else ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr);
+      }
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = "rgba(255,255,255,0.15)";
+      ctx.beginPath();
+      ctx.arc(-o.r * 0.22, -o.r * 0.18, o.r * 0.22, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(o.r * 0.24, o.r * 0.2, o.r * 0.16, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    if (o.type === "star") {
+      drawStar(0, 0, o.r, "#facc15");
+    }
+
+    if (o.type === "water") {
+      ctx.fillStyle = "#38bdf8";
+      ctx.beginPath();
+      ctx.moveTo(0, -o.r);
+      ctx.bezierCurveTo(o.r, -2, o.r * 0.72, o.r, 0, o.r);
+      ctx.bezierCurveTo(-o.r * 0.72, o.r, -o.r, -2, 0, -o.r);
+      ctx.fill();
+
+      ctx.fillStyle = "rgba(255,255,255,0.65)";
+      ctx.beginPath();
+      ctx.arc(-o.r * 0.25, -o.r * 0.15, o.r * 0.18, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    if (o.type === "shield") {
+      ctx.fillStyle = "rgba(96,165,250,0.9)";
+      ctx.beginPath();
+      ctx.moveTo(0, -o.r);
+      ctx.lineTo(o.r * 0.86, -o.r * 0.25);
+      ctx.quadraticCurveTo(o.r * 0.58, o.r * 0.78, 0, o.r);
+      ctx.quadraticCurveTo(-o.r * 0.58, o.r * 0.78, -o.r * 0.86, -o.r * 0.25);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = "#e0f2fe";
+      ctx.font = "900 17px Arial";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("Š", 0, 0);
+    }
+
+    ctx.restore();
+  }
+
+  function drawHud(w, h) {
+    ctx.fillStyle = "rgba(15,23,42,0.78)";
+    drawRoundedRect(16, 14, Math.min(540, w - 32), 66, 18);
+    ctx.fill();
+
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "900 17px Arial";
+    ctx.textAlign = "left";
+    ctx.fillText("Kamýcká raketa: cesta ze školy do vesmíru", 32, 40);
+    ctx.font = "700 12px Arial";
+    ctx.fillStyle = "rgba(255,255,255,0.72)";
+    ctx.fillText("ZŠ Kamýk nad Vltavou · táhni raketu prstem", 32, 63);
+
+    const rightW = 245;
+    ctx.fillStyle = "rgba(15,23,42,0.78)";
+    drawRoundedRect(w - rightW - 16, 14, rightW, 92, 18);
+    ctx.fill();
+
+    ctx.fillStyle = "#fff";
+    ctx.font = "900 16px Arial";
+    ctx.textAlign = "left";
+    ctx.fillText(`Skóre: ${Math.round(game.score)}`, w - rightW, 39);
+    ctx.fillStyle = "#fef3c7";
+    ctx.fillText(`Rekord: ${best}`, w - rightW, 63);
+    ctx.fillStyle = "#bfdbfe";
+    ctx.fillText(`Výška letu: ${Math.round(Math.min(100, (game.time / 32) * 100))}%`, w - rightW, 87);
+
+    for (let i = 0; i < 3; i++) {
+      ctx.fillStyle = i < game.lives ? "#fb7185" : "rgba(255,255,255,0.2)";
+      ctx.beginPath();
+      const x = w - 62 + i * 16;
+      const y = 35;
+      ctx.moveTo(x, y + 5);
+      ctx.bezierCurveTo(x - 13, y - 7, x - 22, y + 9, x, y + 21);
+      ctx.bezierCurveTo(x + 22, y + 9, x + 13, y - 7, x, y + 5);
+      ctx.fill();
+    }
+
+    ctx.fillStyle = "rgba(255,255,255,0.18)";
+    drawRoundedRect(32, h - 28, w - 64, 10, 8);
+    ctx.fill();
+
+    ctx.fillStyle = game.energy > 35 ? "#38bdf8" : "#f97316";
+    drawRoundedRect(32, h - 28, (w - 64) * (game.energy / 100), 10, 8);
+    ctx.fill();
+
+    ctx.fillStyle = "rgba(255,255,255,0.72)";
+    ctx.font = "700 11px Arial";
+    ctx.fillText("zásoba vody / energie", 34, h - 35);
+
+    if (!running && !game.over) {
+      ctx.fillStyle = "rgba(15,23,42,0.76)";
+      drawRoundedRect(w / 2 - 230, h / 2 - 105, 460, 210, 28);
+      ctx.fill();
+
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#fff";
+      ctx.font = "900 27px Arial";
+      ctx.fillText("Připrav školní raketu!", w / 2, h / 2 - 52);
+
+      ctx.font = "700 15px Arial";
+      ctx.fillStyle = "rgba(255,255,255,0.8)";
+      ctx.fillText("Startuješ od ZŠ Kamýk nad Vltavou.", w / 2, h / 2 - 18);
+      ctx.fillText("Čím déle letíš, tím více obloha tmavne do vesmíru.", w / 2, h / 2 + 8);
+      ctx.fillText("Uhýbej asteroidům a sbírej hvězdy, vodu a štíty.", w / 2, h / 2 + 34);
+    }
+
+    if (paused) {
+      ctx.fillStyle = "rgba(15,23,42,0.76)";
+      drawRoundedRect(w / 2 - 150, h / 2 - 56, 300, 112, 24);
+      ctx.fill();
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#fff";
+      ctx.font = "900 28px Arial";
+      ctx.fillText("PAUZA", w / 2, h / 2 + 8);
+    }
+  }
+
+  function drawScene(w, h) {
+    drawAtmosphere(w, h);
+
+    game.objects.forEach(drawObject);
+
+    game.particles.forEach((p) => {
+      const alpha = Math.max(0, p.life / p.maxLife);
+      ctx.fillStyle = p.kind === "boom" ? `rgba(251,113,133,${alpha})` : `rgba(255,255,255,${alpha})`;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    drawRocket(game.rocket);
+    drawHud(w, h);
+  }
+
+  function updateGame(dt, w, h) {
+    if (running && !paused && !game.over) {
+      game.time += dt;
+      game.level = Math.max(1, Math.floor(game.time / 12) + 1);
+      game.score += dt * (10 + game.level * 4);
+      game.energy = Math.max(0, game.energy - dt * (3.4 + game.level * 0.45));
+      game.invincible = Math.max(0, game.invincible - dt);
+      game.comboTimer = Math.max(0, game.comboTimer - dt);
+      if (game.comboTimer <= 0) game.combo = 0;
+
+      if (pointer.active) {
+        game.rocket.targetX = pointer.x;
+        game.rocket.targetY = pointer.y;
+      }
+
+      const follow = 9.5;
+      game.rocket.x += (game.rocket.targetX - game.rocket.x) * Math.min(1, dt * follow);
+      game.rocket.y += (game.rocket.targetY - game.rocket.y) * Math.min(1, dt * follow);
+      game.rocket.x = Math.max(35, Math.min(w - 35, game.rocket.x));
+      game.rocket.y = Math.max(95, Math.min(h - 62, game.rocket.y));
+
+      game.spawnTimer -= dt;
+      game.bonusTimer -= dt;
+      const spawnDelay = Math.max(0.32, 1.05 - game.level * 0.065);
+
+      if (game.spawnTimer <= 0) {
+        spawnObject("asteroid");
+        if (Math.random() < 0.24 + game.level * 0.01) spawnObject();
+        game.spawnTimer = spawnDelay;
+      }
+
+      if (game.bonusTimer <= 0) {
+        spawnObject(Math.random() < 0.55 ? "star" : Math.random() < 0.75 ? "water" : "shield");
+        game.bonusTimer = 1.2 + Math.random() * 1.4;
+      }
+
+      game.objects.forEach((o) => {
+        o.x += o.vx * dt;
+        o.y += o.vy * dt;
+        o.rotation += o.spin * dt;
+        if (o.x < 25 || o.x > w - 25) o.vx *= -1;
+      });
+
+      for (const o of game.objects) {
+        if (!o.dead && hit(game.rocket, o)) {
+          if (o.type === "asteroid") {
+            if (game.invincible <= 0) {
+              o.dead = true;
+              game.lives -= 1;
+              game.combo = 0;
+              game.invincible = 1.25;
+              addParticles(game.rocket.x, game.rocket.y, 24, "boom");
+              setMessage(game.lives > 0 ? "Zásah asteroidem! Ještě to jde zachránit." : "Raketa byla zničena asteroidovým pásem.");
+              if (game.lives <= 0) endGame();
+            } else {
+              o.dead = true;
+              game.score += 35;
+              addParticles(o.x, o.y, 16, "spark");
+            }
+          } else {
+            o.dead = true;
+            game.combo += 1;
+            game.comboTimer = 2.1;
+            const comboBonus = Math.min(5, game.combo) * 12;
+            game.score += o.value + comboBonus;
+
+            if (o.type === "water") {
+              game.energy = Math.min(100, game.energy + 24);
+              setMessage("Doplněna voda! Raketa má více energie.");
+            }
+
+            if (o.type === "star") {
+              setMessage(game.combo > 2 ? `Kombo ${game.combo}×! Výborný pilotní manévr.` : "Hvězda získána!");
+            }
+
+            if (o.type === "shield") {
+              game.invincible = 4.2;
+              setMessage("Ochranný štít aktivní! Chvíli můžeš prorážet asteroidy.");
+            }
+
+            addParticles(o.x, o.y, 18, "spark");
+          }
+        }
+      }
+
+      if (game.energy <= 0) {
+        game.lives -= 1;
+        game.energy = 55;
+        game.invincible = 1.5;
+        addParticles(game.rocket.x, game.rocket.y, 20, "boom");
+        setMessage("Došla voda/energie! Sbírej modré kapky.");
+        if (game.lives <= 0) endGame();
+      }
+
+      game.objects = game.objects.filter((o) => !o.dead && o.y < h + 80);
+      game.particles.forEach((p) => {
+        p.life -= dt;
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.vx *= 0.985;
+        p.vy *= 0.985;
+      });
+      game.particles = game.particles.filter((p) => p.life > 0);
+
+      updateUi();
+    } else {
+      game.time += dt * 0.12;
+    }
+
+    drawScene(w, h);
+  }
+
+  function loop(now) {
+    const { w, h } = resizeCanvas();
+    const dt = Math.min(0.033, (now - last) / 1000);
+    last = now;
+    updateGame(dt, w, h);
+    requestAnimationFrame(loop);
+  }
+
+  function pointerToCanvas(e) {
+    const rect = canvas.getBoundingClientRect();
+    return {
+      x: e.clientX - rect.left,
+      y: e.clientY - rect.top,
+    };
+  }
+
+  canvas.addEventListener("pointerdown", (e) => {
+    e.preventDefault();
+    canvas.setPointerCapture?.(e.pointerId);
+    const p = pointerToCanvas(e);
+    pointer = { active: true, x: p.x, y: p.y };
+    game.rocket.targetX = p.x;
+    game.rocket.targetY = p.y;
+  });
+
+  canvas.addEventListener("pointermove", (e) => {
+    if (!pointer.active) return;
+    e.preventDefault();
+    const p = pointerToCanvas(e);
+    pointer = { active: true, x: p.x, y: p.y };
+  });
+
+  function pointerUp(e) {
+    e.preventDefault();
+    canvas.releasePointerCapture?.(e.pointerId);
+    pointer.active = false;
+  }
+
+  canvas.addEventListener("pointerup", pointerUp);
+  canvas.addEventListener("pointercancel", pointerUp);
+
+  function nudge(dx, dy) {
+    game.rocket.targetX = Math.max(35, Math.min(game.width - 35, game.rocket.targetX + dx));
+    game.rocket.targetY = Math.max(95, Math.min(game.height - 62, game.rocket.targetY + dy));
+  }
+
+  function boost() {
+    if (!running || paused || game.energy < 15) return;
+    game.energy -= 15;
+    game.rocket.targetY = Math.max(95, game.rocket.targetY - 95);
+    game.invincible = Math.max(game.invincible, 0.4);
+    addParticles(game.rocket.x, game.rocket.y + 30, 18, "spark");
+    setMessage("Rychlý boost! Spotřeboval část vody.");
+  }
+
+  startBtn.addEventListener("click", startGame);
+  pauseBtn.addEventListener("click", () => {
+    if (!running) return;
+    paused = !paused;
+    pauseBtn.textContent = paused ? "POKRAČOVAT" : "PAUZA";
+  });
+
+  upBtn.addEventListener("click", () => nudge(0, -55));
+  downBtn.addEventListener("click", () => nudge(0, 55));
+  leftBtn.addEventListener("click", () => nudge(-55, 0));
+  rightBtn.addEventListener("click", () => nudge(55, 0));
+  boostBtn.addEventListener("click", boost);
+
+  window.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowUp") nudge(0, -55);
+    if (e.key === "ArrowDown") nudge(0, 55);
+    if (e.key === "ArrowLeft") nudge(-55, 0);
+    if (e.key === "ArrowRight") nudge(55, 0);
+    if (e.key === " ") boost();
+  });
+
+  window.addEventListener("resize", resizeCanvas);
+
+  resizeCanvas();
+  updateUi();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
